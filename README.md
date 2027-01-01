@@ -13,8 +13,8 @@ Cyberpunk word waterfall — a terminal text animator in pure Python. Turn any w
 
 ## Colors & themes
 
-Base colors: `GREEN`, `CYAN`, `RED`, `YELLOW`, `MAGENTA`, `ORANGE`.
-Gradient themes: `rainbow`, `fire`, `ice`, `neon`.
+Base colors: `GREEN`, `CYAN`, `RED`, `YELLOW`, `MAGENTA`, `BLUE`, `WHITE`, `ORANGE` (case-insensitive).
+Gradient themes: `rainbow`, `fire`, `ice`, `matrix`, `neon`.
 
 ## Usage
 

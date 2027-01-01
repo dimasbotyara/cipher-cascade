@@ -29,6 +29,10 @@ COLORS = {
     "ORANGE": "\033[38;5;208m",
 }
 
+# Реальные цвета текста (без служебных RESET/BOLD) — единый источник
+# правды для CLI-choices, меню и проверки в TextAnimator.
+FOREGROUND_COLORS = [name for name in COLORS if name not in ("RESET", "BOLD")]
+
 # Темы для градиентов (RGB)
 GRADIENTS = {
     "fire": [(255, 0, 0), (255, 128, 0), (255, 255, 0)],
