@@ -1,5 +1,8 @@
 import sys
-from utils import clear_screen, get_key, hide_cursor, show_cursor, get_terminal_size
+from utils import (
+    center_offset, clear_screen, get_key, hide_cursor, show_cursor,
+    get_terminal_size, text_width,
+)
 from config import COLORS
 
 class InteractiveMenu:
@@ -16,9 +19,11 @@ class InteractiveMenu:
             {"name": "Кислотно-Красный", "value": "RED"},
             {"name": "Желтый Электрик", "value": "YELLOW"},
             {"name": "Фиолетовый", "value": "MAGENTA"},
+            {"name": "Оранжевый", "value": "ORANGE"},
             {"name": "Радужный Градиент", "theme": "rainbow"},
             {"name": "Огненный Градиент", "theme": "fire"},
-            {"name": "Ледяной Градиент", "theme": "ice"}
+            {"name": "Ледяной Градиент", "theme": "ice"},
+            {"name": "Неоновый Градиент", "theme": "neon"}
         ]
         self.selected_mode_idx = 0
         self.selected_color_idx = 0
@@ -35,73 +40,79 @@ class InteractiveMenu:
             r"============================================================"
         ]
         for line in banner:
-            padding = " " * ((cols - len(line)) // 2)
+            padding = " " * center_offset(text_width(line), cols)
             print(f"{COLORS['CYAN']}{padding}{line}{COLORS['RESET']}")
         print("\n")
 
     def run(self):
         hide_cursor()
         word = ""
-        mode = ""
-        color = "GREEN"
-        theme = None
+        try:
+            while True:
+                clear_screen()
+                self.draw_banner()
+                cols, _ = get_terminal_size()
 
-        while True:
-            clear_screen()
-            self.draw_banner()
-            cols, _ = get_terminal_size()
-
-            if self.step == 0:
-                title = "=== ВЫБЕРИ РЕЖИМ АНИМАЦИИ ==="
-                print(" " * ((cols - len(title)) // 2) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
-                for i, opt in enumerate(self.options):
-                    pointer = "➔ " if i == self.selected_mode_idx else "  "
-                    color_pre = COLORS["CYAN"] if i == self.selected_mode_idx else COLORS["WHITE"]
-                    line = f"{pointer} {opt['name']}"
-                    print(" " * ((cols - len(line)) // 2) + f"{color_pre}{line}{COLORS['RESET']}")
-                
-                print("\n" + " " * ((cols - 30) // 2) + f"{COLORS['RESET']}[Вверх/Вниз] - Выбор, [Enter] - Далее")
-
-            elif self.step == 1:
-                title = "=== ВЫБЕРИ СТИЛЬ ЦВЕТА ==="
-                print(" " * ((cols - len(title)) // 2) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
-                for i, col_opt in enumerate(self.colors):
-                    pointer = "➔ " if i == self.selected_color_idx else "  "
-                    color_pre = COLORS["YELLOW"] if i == self.selected_color_idx else COLORS["WHITE"]
-                    line = f"{pointer} {col_opt['name']}"
-                    print(" " * ((cols - len(line)) // 2) + f"{color_pre}{line}{COLORS['RESET']}")
-                
-                print("\n" + " " * ((cols - 30) // 2) + f"{COLORS['RESET']}[Вверх/Вниз] - Выбор, [Enter] - Далее")
-
-            elif self.step == 2:
-                show_cursor()
-                title = "=== ВВЕДИ СВОЁ СЛОВО ==="
-                print(" " * ((cols - len(title)) // 2) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
-                prompt = "Слово: "
-                sys.stdout.write(" " * ((cols - 20) // 2) + prompt)
-                sys.stdout.flush()
-                word = input()
-                if word.strip() == "":
-                    word = "ХАКЕР_ПИТОН"
-                break
-
-            # Обработка нажатия клавиш
-            key = get_key()
-            if key in ("arrow_[A", "arrow_up", "arrow_OA"):  # Вверх
                 if self.step == 0:
-                    self.selected_mode_idx = (self.selected_mode_idx - 1) % len(self.options)
-                elif self.step == 1:
-                    self.selected_color_idx = (self.selected_color_idx - 1) % len(self.colors)
-            elif key in ("arrow_[B", "arrow_down", "arrow_OB"):  # Вниз
-                if self.step == 0:
-                    self.selected_mode_idx = (self.selected_mode_idx + 1) % len(self.options)
-                elif self.step == 1:
-                    self.selected_color_idx = (self.selected_color_idx + 1) % len(self.colors)
-            elif key in ("\r", "\n"):  # Enter
-                self.step += 1
+                    title = "=== ВЫБЕРИ РЕЖИМ АНИМАЦИИ ==="
+                    print(" " * center_offset(text_width(title), cols) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
+                    for i, opt in enumerate(self.options):
+                        pointer = "➔ " if i == self.selected_mode_idx else "  "
+                        color_pre = COLORS["CYAN"] if i == self.selected_mode_idx else COLORS["WHITE"]
+                        line = f"{pointer} {opt['name']}"
+                        print(" " * center_offset(text_width(line), cols) + f"{color_pre}{line}{COLORS['RESET']}")
 
-        show_cursor()
-        
+                    hint = "[Вверх/Вниз] - Выбор, [Enter] - Далее, [Esc] - Выход"
+                    print("\n" + " " * center_offset(text_width(hint), cols) + f"{COLORS['RESET']}{hint}")
+
+                elif self.step == 1:
+                    title = "=== ВЫБЕРИ СТИЛЬ ЦВЕТА ==="
+                    print(" " * center_offset(text_width(title), cols) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
+                    for i, col_opt in enumerate(self.colors):
+                        pointer = "➔ " if i == self.selected_color_idx else "  "
+                        color_pre = COLORS["YELLOW"] if i == self.selected_color_idx else COLORS["WHITE"]
+                        line = f"{pointer} {col_opt['name']}"
+                        print(" " * center_offset(text_width(line), cols) + f"{color_pre}{line}{COLORS['RESET']}")
+
+                    hint = "[Вверх/Вниз] - Выбор, [Enter] - Далее, [Esc] - Выход"
+                    print("\n" + " " * center_offset(text_width(hint), cols) + f"{COLORS['RESET']}{hint}")
+
+                elif self.step == 2:
+                    show_cursor()
+                    title = "=== ВВЕДИ СВОЁ СЛОВО ==="
+                    print(" " * center_offset(text_width(title), cols) + f"{COLORS['BOLD']}{title}{COLORS['RESET']}\n")
+                    prompt = "Слово: "
+                    sys.stdout.write(" " * center_offset(20, cols) + prompt)
+                    sys.stdout.flush()
+                    # Ctrl+D здесь раньше давал необработанный EOFError
+                    # с трейсбэком; теперь он долетает до main(), который
+                    # завершается корректно (finally вернёт курсор).
+                    word = input()
+                    if word.strip() == "":
+                        word = "ХАКЕР_ПИТОН"
+                    break
+
+                # Обработка нажатия клавиш
+                key = get_key()
+                if key in ("escape", "q", "Q"):
+                    raise KeyboardInterrupt
+                elif key in ("arrow_up", "arrow_[A", "arrow_OA"):  # Вверх
+                    if self.step == 0:
+                        self.selected_mode_idx = (self.selected_mode_idx - 1) % len(self.options)
+                    elif self.step == 1:
+                        self.selected_color_idx = (self.selected_color_idx - 1) % len(self.colors)
+                elif key in ("arrow_down", "arrow_[B", "arrow_OB"):  # Вниз
+                    if self.step == 0:
+                        self.selected_mode_idx = (self.selected_mode_idx + 1) % len(self.options)
+                    elif self.step == 1:
+                        self.selected_color_idx = (self.selected_color_idx + 1) % len(self.colors)
+                elif key in ("\r", "\n"):  # Enter
+                    self.step += 1
+        finally:
+            # Возвращаем курсор при любом выходе (Enter, Ctrl+C, Esc, EOF),
+            # а не только при успешном завершении.
+            show_cursor()
+
         # Получаем итоговые настройки
         mode = self.options[self.selected_mode_idx]["value"]
         color_data = self.colors[self.selected_color_idx]
